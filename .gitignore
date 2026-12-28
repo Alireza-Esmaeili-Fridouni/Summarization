@@ -11,6 +11,9 @@ data_collector/chromedriver-win64/
 /scisum/.venv/
 /scisum/.cache/
 /scisum/.pytest_cache/
+/scisum/.ruff_cache/
+/scisum/build/
+/scisum/**/*.egg-info/
 /scisum/**/__pycache__/
 /scisum/*.zip
 # left behind only if a run is killed while writing its report

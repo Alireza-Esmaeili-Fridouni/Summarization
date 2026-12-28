@@ -1,12 +1,16 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "scisum"
-version = "0.0.0"
+version = "0.1.0.dev0"
 description = "One-sentence summarization of scientific papers"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
-dependencies = []
+dependencies = ["pydantic>=2.10,<3"]
 
-# Only what Phase 0 needs. Later phases add their own extras.
+# Later phases add their own extras.
 [project.optional-dependencies]
 eval = [
     "absl-py",
@@ -16,12 +20,38 @@ eval = [
     "pandas",
     "rouge-score",
 ]
+# pandas is for the Phase 0 unit tests.
 dev = [
+    "pandas",
     "pytest",
+    "ruff",
     "uv",
 ]
 
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]
+# src is left out on purpose: the tests must import the installed package.
 pythonpath = ["scripts"]
 markers = ["integration: runs the real pinned metric code (needs --fetch-metrics once)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src"]
+# Phase 0 files are frozen: changing the scorer would need a new canonical run.
+extend-exclude = [
+    "scripts",
+    "tests/integration",
+    "tests/unit/test_metric_code.py",
+    "tests/unit/test_rescore.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# The prompt wording is copied from the research code and must not be re-wrapped.
+"src/scisum/summarization/prompts.py" = ["E501"]
