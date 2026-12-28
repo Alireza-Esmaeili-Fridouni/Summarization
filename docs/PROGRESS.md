@@ -7,11 +7,20 @@ Last updated: 2026-12-28. Plan: [`SCISUM_MVP_PLAN_V2.md`](SCISUM_MVP_PLAN_V2.md)
 **Phase 0 (reproducible baseline): complete. Formally approved and closed by the project owner on
 2026-12-28**, based on the fresh-clone verification and the earlier acceptance of technical debt.
 
-**Phase 1 (Core Package and CI): implemented, independently reviewed (GO) and approved by the owner
-for a local commit on 2026-12-28.** It is not formally closed: its GitHub Actions workflow has never
-run, and that needs a separately approved push.
+**Phase 1 (Core Package and CI): complete. Formally approved and closed by the project owner on
+2026-12-28**, after the independent GO verdict and a passing GitHub Actions run on both Python
+versions.
 
-## Phase 1 status
+**Phase 2 (Data Splits and Evaluation Harness) is the next planned phase.** It has not started. Its
+plan and its implementation each need separate approval.
+
+## Phase 1 record
+
+- **Implementation commit:** `fad3e282c6c43ef67556d62484abe9c5fa602c51` on `scisum`, 19 files, pushed
+  to `origin/scisum` on 2026-12-28.
+- **GitHub Actions:** [run 52352101013](https://github.com/Alireza-Esmaeili-Fridouni/Summarization/actions/runs/52352101013)
+  passed for that commit. On Ubuntu 24.04, both the Python 3.11 and the Python 3.13 job passed every
+  step: locked install, package install, `pip check`, Ruff lint and formatting, and unit tests.
 
 Plan: [`PHASE_1_PLAN.md`](PHASE_1_PLAN.md). Evidence and limits:
 [`PHASE_1_IMPLEMENTATION_REPORT.md`](PHASE_1_IMPLEMENTATION_REPORT.md).
@@ -26,7 +35,7 @@ material findings. See [`PHASE_1_CODE_REVIEW.md`](PHASE_1_CODE_REVIEW.md).
 | Colab-independence and shadowing tests | Passed locally |
 | Ruff on the new code | Passed locally |
 | Phase 0 scripts, configuration, locks and reports unchanged | Confirmed with Git |
-| GitHub Actions passes on 3.11 and 3.13 | **Not verified**; needs an approved push |
+| GitHub Actions passes on 3.11 and 3.13 | Passed on Ubuntu 24.04 |
 
 Independently verified by Codex, on Windows:
 
@@ -38,13 +47,12 @@ Independently verified by Codex, on Windows:
   default cache.
 - **Lint:** Ruff lint and formatting passed in all three environments.
 
-**Required before closure:** the GitHub Actions run passes on both Python versions after an approved
-push, and the owner formally closes the phase. The non-blocking debt is P1-1 and P1-2 below.
+The accepted, non-blocking debt is P1-1 and P1-2 below.
 
 ## Phase 0 record
 
 - **Phase 0 commit:** `d38d70030cc893918c780e396d42c374f2fbd92b` on `scisum` (parent `6f88710`,
-  29 files), not pushed. A documentation-only commit records this closure.
+  29 files), pushed on 2026-12-28. A documentation-only commit, `2654190`, records this closure.
 - **Fresh-clone verification, 2026-12-28:** passed, every expected result reproduced (details below).
 - **Independent verdict (Codex): CHANGES REQUESTED**, because of R3. It stands as written in
   [`PHASE_0_FINAL_SIGNOFF_REVIEW.md`](PHASE_0_FINAL_SIGNOFF_REVIEW.md); the closure is the owner's
@@ -142,8 +150,13 @@ The author's earlier runs gave the same results; see
 ## Remaining limitations
 
 - The fresh clone was verified on the development machine only, and not by an independent reviewer.
-- Linux, Google Colab and Python 3.12 are not verified. On Python 3.13, only the unit tests have run,
-  on Windows.
+- Google Colab and Python 3.12 are not verified. On Linux and on Python 3.13, only the unit tests have
+  run. CI leaves out the Phase 0 integration tests, because they download metric code.
+- **Licensing is unresolved.** The repository is public and has no LICENSE, and the licences of the
+  dataset and of the models behind the stored results are unchecked. Check them before publishing
+  any model or further data.
+- Until the workflow's triggers change, pushing a phase branch does not start CI: it runs only on
+  pushes to `main` and `scisum`, pull requests and manual starts.
 - The committed canonical manifest describes a run from an uncommitted working tree on top of
   `6f88710`. The clean-tree run of `d38d700` exists only in the fresh clone.
 - Report checksums use LF line endings. Git's `core.autocrlf` can check the files out as CRLF on
@@ -169,20 +182,22 @@ The author's earlier runs gave the same results; see
 | 2026-12-28 | Words are split on whitespace; sentences use a small punctuation rule, without spaCy |
 | 2026-12-28 | CI covers Python 3.11 and 3.13 (Colab's version); Phase 0 files are excluded from lint |
 | 2026-12-28 | Owner accepts the independent GO verdict, approves the Phase 1 implementation and authorizes a local commit |
+| 2026-12-28 | Owner approves the push of `scisum`; `main` stays independent |
+| 2026-12-28 | From Phase 2 on, each phase has its own branch, created from the latest approved `scisum` |
+| 2026-12-28 | Owner formally approves and closes Phase 1 |
 
 The full list of approved decisions is in the V2 plan.
 
 ## Next tasks
 
-1. Owner decides whether to push `scisum`.
-2. After the push: check the first GitHub Actions run on both versions.
-3. Owner closes Phase 1 and updates "Current Priority" in `CLAUDE.md`.
-4. Plan Phase 2 (data splits and evaluation harness); it needs separate approval.
+1. Plan Phase 2 (Data Splits and Evaluation Harness), after the owner's go-ahead.
+2. After the plan is approved: create the Phase 2 branch from the latest approved `scisum`, and add
+   phase branches to the CI triggers.
 
 ## Before pushing
 
 Six non-canonical run directories stay local and untracked, so stage files by name;
 `git add scisum` would include them.
 
-The documents mention the IDs of old commits that held the now-revoked tokens. Pushing them makes
-those IDs easier to find.
+The published documents mention the IDs of old commits that held the now-revoked tokens. They contain
+no token values.

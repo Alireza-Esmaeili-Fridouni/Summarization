@@ -56,8 +56,9 @@ Where they differ, the V2 plan wins.
 
 ## Current Priority
 Phase 0 (reproducible baseline) is complete and was approved by the project owner on 2026-12-28.
-Phase 1 (Core Package and CI) is the next planned phase. Do not start implementing it without
-separate approval.
+Phase 1 (Core Package and CI) is complete and was approved by the project owner on 2026-12-28.
+Phase 2 (Data Splits and Evaluation Harness) is the next planned phase. Its planning and its
+implementation each need separate approval. Do not start either without it.
 
 ## Development Philosophy and Phase Completion Policy
 
@@ -78,3 +79,46 @@ Prioritize delivering a complete, functional, testable, and reproducible end-to-
 - The project owner may explicitly accept documented limitations and authorize progression to the next phase.
 
 The primary measure of success is meaningful progress toward a complete, demonstrable, and professionally credible AI engineering product.
+
+## Git Branching and Phase Integration Policy
+
+SciSum follows a phase-based Git branching strategy to keep development isolated, reviewable, and reproducible.
+
+- The main branch preserves the original research project and must remain independent from SciSum development.
+- The scisum branch is the primary integration branch for the SciSum application.
+- Starting with Phase 2, each new development phase must have its own dedicated branch.
+- Create each phase branch from the latest approved state of scisum.
+
+### Branch Naming Convention
+
+Use descriptive branch names following this pattern:
+
+scisum-phase-<number>-<short-description>
+
+Examples:
+
+- scisum-phase-2-data-evaluation
+- scisum-phase-3-gpu-baseline
+- scisum-phase-4-arxiv-api
+
+### Development and Integration Rules
+
+- Perform implementation, testing, documentation, and independent code review within the dedicated phase branch.
+- Keep commits focused on the objectives of the current phase.
+- Push phase branches only with explicit owner approval.
+- Verify the relevant CI checks on the phase branch.
+- Merge a phase branch into scisum only after its acceptance criteria are sufficiently satisfied and the owner explicitly approves the merge.
+- Create the next phase branch from the updated, approved scisum branch.
+- Never merge scisum or any phase branch into main without separate, explicit owner approval.
+- Do not merge main into scisum or its phase branches without explicit owner approval.
+- Do not rewrite Git history, force-push, or delete branches without owner approval.
+
+### Transition Policy
+
+Phases 0 and 1 retain their existing commit history on scisum.
+
+Do not retroactively create branches or reorganize completed work.
+
+The separate phase-branch strategy becomes effective starting with Phase 2.
+
+This branching policy must complement the existing Development Philosophy and Phase Completion Policy without introducing unnecessary review cycles, administrative overhead, or excessive complexity.
