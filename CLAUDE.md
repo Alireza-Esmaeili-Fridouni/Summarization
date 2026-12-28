@@ -55,8 +55,9 @@ Where they differ, the V2 plan wins.
 - Never rewrite Git history.
 
 ## Current Priority
-Phase 0 only (reproducible baseline), after the user confirms the exposed Hugging Face
-tokens are revoked. Do not start the next phase without approval.
+Phase 0 (reproducible baseline) is complete and was approved by the project owner on 2026-12-28.
+Phase 1 (Core Package and CI) is the next planned phase. Do not start implementing it without
+separate approval.
 
 ## Development Philosophy and Phase Completion Policy
 
