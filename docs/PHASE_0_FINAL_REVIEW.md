@@ -1,0 +1,106 @@
+# SciSum Phase 0 final independent review
+
+## 1. Executive summary
+
+**CHANGES REQUESTED.** Nine original findings are verified resolved and four are partially resolved. The remediation reproduces the historical baseline and closes the original metric execution and input overwrite defects. Three gaps block sign-off. An ambiguous summary column can pass acceptance on a custom run, the process can report failure after advancing the canonical pointer, and a dependency initialization error can return the reserved acceptance-failure exit code. The approved input hashes protect the shipped baseline from the duplicate-header case.
+
+I read the seven requested documents in full, reviewed the scorer, loader and regression suites, and verified the current working tree against `HEAD` at `6f88710`. The two approved plans define the Phase 0 gates. The implementation and remediation reports record prior evidence, which is identified as author-reported where it was not independently reproduced. Review execution used Windows and Python 3.11.1. Test fixtures, install attempts, metric caches used for fresh fetch testing, and re-scoring outputs were isolated from the working tree.
+
+## 2. Resolution matrix
+
+| Finding | Status | Implementation, regression evidence and remaining behavior |
+| --- | --- | --- |
+| **H1** Acceptance can pass with missing or repeated comparisons | **Partially Resolved** | `scisum/scripts/rescore_predictions.py:143–199, 236–267, 462–489, 711–713` enforces the CLI model and prompts, finite tolerance at most 0.001, finite required summary values, unique summary rows, and distinct comparison keys. Unit cases at `scisum/tests/unit/test_rescore.py:354–410, 625–629` exercise the original blank, missing, duplicate prompt, duplicate row, NaN and excessive tolerance cases. Those cases passed. A duplicate physical CSV model header still passes after pandas renames it. See R1. |
+| **H2** Metric code executes before verification | **Verified Resolved** | `scisum/scripts/metric_code.py:52–59, 72–112, 115–157` checks the exact file set, verifies every normalized byte string, and imports copies of only the verified payload from a private temporary directory. The old `evaluate.load()` path is gone. The altered-cache sentinel test and incomplete-file, wrong-revision and bad-download tests at `scisum/tests/unit/test_metric_code.py:29–58, 92–96` passed. The altered source never executed and the bad download was not cached. I also matched all four cached source hashes to the TOML pins. |
+| **H3** Report output can overwrite a configured input | **Verified Resolved** | `scisum/scripts/rescore_predictions.py:556–585, 590–626, 790–796` rejects input paths inside output, checks the run directory and pointer, and writes through a new staging directory. The original `summary = <output>/scores.csv` case was independently rejected with input bytes unchanged. The hard-link and foreign-pointer tests at `scisum/tests/unit/test_rescore.py:453–483` passed. A Windows junction at `runs/` pointing to an unrelated disposable directory was rejected, and its target stayed empty. |
+| **M1** Row-level corruption can be marked `ok` | **Partially Resolved** | `scisum/scripts/rescore_predictions.py:363–374, 400–428, 432–456` rejects blank and non-finite stored cells and marks differences even when they cancel in the mean. Tests at `scisum/tests/unit/test_rescore.py:425–449` passed. The test for optional fields covers a missing **summary** field. The inverse case still disappears from the report. An independently supplied sentence-count summary with no corresponding stored column produced exit 0 and no sentence-count record. See R4. |
+| **M2** Subset, custom or interrupted runs can invalidate the canonical report | **Partially Resolved** | `scisum/scripts/rescore_predictions.py:590–626, 653–681, 790–830` stages completed runs and atomically replaces the pointer only for an accepted run classified as full. Tests at `scisum/tests/unit/test_rescore.py:490–535, 680–765` verified subset, failed acceptance, custom paths and config, changed input coverage, reduced sampling and interrupts before replacement. A post-replacement failure can still return exit 2 with the new pointer visible. The exact same explicit `--output-dir` also needs to follow the documented path-override rule. See R2. |
+| **M3** Manifest can identify the wrong input bytes and omit effective settings | **Verified Resolved** | `scisum/scripts/rescore_predictions.py:495–537, 699–713, 751–788` hashes the bytes being parsed, records the effective settings and scope, and sanitizes Git failure details. Tests at `scisum/tests/unit/test_rescore.py:538–588` passed, including rewriting the source after parsing and resolving a path on another Windows drive. The shipped canonical manifest matched all 18 input hashes and the current scorer, metric loader, config and runtime lock. It accurately records a dirty, uncommitted tree. |
+| **M4** Invalid input can exit like a completed acceptance failure | **Partially Resolved** | `scisum/scripts/rescore_predictions.py:204–233, 294–311, 730–744, 837–868` handles schema and scoring errors with context. Unit cases at `scisum/tests/unit/test_rescore.py:591–638` and real CLI cases at `scisum/tests/integration/test_cli.py:140–176` verified exit 2 for missing config and blank references, exit 1 for a completed failed comparison, and no BLEU crash for whitespace-only predictions. The initial import handler at `rescore_predictions.py:37–46` still catches only `ImportError`. See R3. |
+| **M5** Metric downloads can reuse ambient credentials | **Verified Resolved** | `scisum/scripts/metric_code.py:62–69` constructs a plain urllib request with only a user-agent and uses fixed upstream URLs. The header test at `scisum/tests/unit/test_metric_code.py:72–89` passed with a synthetic ambient token and implicit-token disabling set to false. No Authorization or Cookie header was added. A live empty-cache fetch could not complete because the review sandbox denied the socket. That attempt returned 2 and left the cache empty. |
+| **M6** Automated tests miss the real metric integration | **Verified Resolved** | `scisum/tests/conftest.py:5–23` installs the socket guard before collection of project test modules. The child launcher at `scisum/tests/integration/test_cli.py:28–50` installs its own guard and prevents fallback downloads. All five real-metric tests passed with the pinned sources, including the hand-computed BLEU value and the 0.0875 ROUGE tie. The two golden fixture rows have equal ROUGE-1 and ROUGE-L. A future asymmetric fixture would catch accidental substitution between those fields. The independently reproduced historical rows covered different ROUGE-1 and ROUGE-L values. |
+| **L1** The source-build tools are outside the lock | **Verified Resolved** | `scisum/requirements/build.in`, `scisum/requirements/build.lock:1–14` and `scisum/README.md:11–20` pin the build tools with hashes and install the runtime lock with `--no-build-isolation`. The lock structure and the README sequence address the original cause. Independent fresh installation was blocked by package availability before a build could run. The existing environment matches all 51 active runtime pins but does not contain the pinned setuptools/wheel pair. |
+| **L2** The documented offline command used the wrong flag | **Verified Resolved** | `scisum/README.md:59–64` documents `HF_EVALUATE_OFFLINE=1` and its distinction from the Hub flag. `docs/PHASE_0_IMPLEMENTATION_REPORT.md` marks the old Hub-only run as insufficient offline evidence. The review runs used both flags, an isolated Evaluate cache and a socket attempt counter. |
+| **L3** The handoff has unfinished placeholders and a broken progress link | **Verified Resolved** | `docs/PROGRESS.md` exists and correctly records the pre-review state. The original reproduction is explicitly marked unverified and the separate author scratch-copy reproduction has its own results in the implementation report. A relative-link scan of the plans, reports and READMEs found no missing local paths. The original placeholder names occur only in the remediation report's description of their removal. Update progress with this verdict when the remediation status changes. |
+| **L4** An untracked ZIP contains caches and duplicate files | **Verified Resolved** | The ZIP is absent. `.gitignore:10–16` covers the project virtual environment, caches, root ZIP and publication staging artifacts. `git check-ignore` confirmed these exclusions and no such paths appeared among stageable untracked files. Three historical or intermediate run copies remain stageable. Their retention is intentional and they should be excluded with explicit staging. |
+
+## 3. Commands and verification results
+
+| Command or procedure | Observed result |
+| --- | --- |
+| In an isolated application copy, `python -m pytest -p no:cacheprovider -ra tests` | 134 passed in 54.29 seconds, with zero failed or skipped. The explicit `tests` path included unit and integration suites. |
+| Existing environment, `scisum/.venv/Scripts/python.exe -m pip check` | No broken requirements. |
+| Fresh Python 3.11.1 venv, `python -m pip install --require-hashes -r scisum/requirements/build.lock` | Exit 1. The available index returned no distribution for `packaging==26.4`. |
+| Same clean venv, independent availability probe for `python -m pip install --require-hashes --no-build-isolation -r scisum/requirements/local.lock` | Exit 1. The available index returned no distribution for `absl-py==2.5.1`. The probe stopped before any build. |
+| Parsed both locks and evaluated their markers against the installed Python 3.11.1 environment | Runtime lock has 53 requirement entries and 1,674 hashes. All 51 active versions match. The build lock has 3 requirement entries and 6 hashes. The existing environment has setuptools 65.5.0 and lacks wheel. The clean install attempt could not verify the build artifacts. Torch, Transformers, spaCy and BERTScore were absent. |
+| `python scripts/rescore_predictions.py --fetch-metrics` in a copied app with an empty metric cache | Exit 2 with Windows socket error 10013 on the fixed Hub URL. No metric files were cached. |
+| `rp.main([])` in a copied checkout layout using the default config and real cached metrics | See Section 5. The launcher enabled `HF_EVALUATE_OFFLINE=1`, `HF_HUB_OFFLINE=1` and `HF_DATASETS_OFFLINE=1`, and blocked and counted socket connections before importing the scorer. |
+| `git status --short --untracked-files=all`, `git diff --check HEAD`, `git diff --cached --name-status` | Only `.gitignore` differs among tracked files. The staged diff is empty. No whitespace errors in the tracked diff. The repository-specific `safe.directory` setting was passed per command. |
+| `git ls-files -z` and `git show HEAD:<path>` compared to working files with LF-normalized SHA-256 | All 47 tracked files other than `.gitignore` match `HEAD`, including notebooks, datasets, historical results and the research Python code. |
+| Source/document token-pattern scan, relative-link scan, `git check-ignore`, and inspection of report manifests | No secret-shaped values surfaced in the new text files. No local link target was missing. The canonical pointer checksums and runtime-lock/config provenance checks are detailed below. |
+
+## 4. Test results
+
+| Suite | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: |
+| Scorer unit tests | 118 | 0 | 0 |
+| Metric-loader unit tests | 11 | 0 | 0 |
+| Real-metric integration tests | 5 | 0 | 0 |
+| **Total** | **134** | **0** | **0** |
+
+Independent edge-case probes supplemented the existing suite. They exercised a real duplicate summary header, a declared summary metric without a stored column, summary/output overlap, a Windows junction, a failure injected into the final status print, and a child process with a simulated dependency initialization failure. In the baseline copy, real runs using `--files Qwen2.5-1.5B-Instruct --sample-size 1` exited 0 with the shipped summary and 1 with a deliberately changed summary supplied through `--summary`. Both wrote complete subset runs, attempted no network access, and left `latest.json` byte-identical. Destructive setup and failure injection were confined to disposable directories.
+
+## 5. Baseline reproducibility
+
+The shipped `scisum/reports/phase0/latest.json` selects `runs/20261227T201145307099Z-9bf3`. I recomputed the pointer's manifest and score checksums, and checked all 18 input digests in each of the four existing run manifests. All matched. All four existing score CSVs have SHA-256 `4ebfd02bc1c7f0b4b8117607e8867184743e23c3031005f51504bf7a2d65bcd9`, including the preserved pre-remediation run. The two intermediate manifests are historical evidence from earlier scorer revisions.
+
+Both independent full runs exited 0, each with zero network attempts. The temporary runs `20261227T222916991973Z-4c48` and `20261227T223504750948Z-034a` wrote score CSVs byte-identical to each other and to the shipped report. Each run matched all 427,008 stored BLEU, ROUGE and word-count values, with zero deviations among 434 public API spot checks. All nine acceptance values passed with a maximum absolute difference of `0.00043986647371965434`. Each CSV had 432 rows, of which 318 were `ok`, 9 `differs` and 105 `not_compared`. All 16 result files aligned with the 2,224 test rows by URL and reference, with unique test URLs and zero nonempty whitespace-only predictions. The repeat run updated the copy's pointer and its manifest checksum matched. The shipped pointer and its target were preserved.
+
+## 6. Approved Phase 0 acceptance criteria
+
+| Criterion | Independent assessment |
+| --- | --- |
+| Owner confirms historical Hugging Face token revocation | **Owner-attested.** Both project reports record the confirmation. No historical credential was used or printed. |
+| Clean Python 3.11 installation from the lock and clean `pip check` | **Not Verified independently.** The author reports a successful two-lock install and scratch-copy run. Package availability blocked both lock installs in this environment. The existing runtime environment passes `pip check`. |
+| All nine acceptance values within 0.001, or differences explained | **Passed for the shipped benchmark.** See Section 5. The project keeps the 0.001 tolerance. R1 affects validation of alternate summary files. |
+| Offline unit tests, including literals, line endings, rounding, row mismatch and tolerance | **Passed.** All prescribed behaviors were covered in the passing suite. The real-metric suite also passed. |
+| Every other benchmark difference reported | **Passed for the shipped benchmark.** Nine historical word-count means differ. Counting empty outputs as zero accounts for them within 0.0005. The original aggregation rule is inferred. BERTScore and sentence counts are stored-only comparisons. |
+| Two runs give identical scores | **Passed independently.** Both guarded full runs reproduced the shipped score CSV byte for byte. |
+| Preservation of research files and separation under `scisum/` | **Passed.** The 47 tracked files match `HEAD` after LF normalization, and the remediation files are within the approved application, documentation and repository infrastructure layout. |
+| Provenance for configuration, input hashes, metric source and runtime versions | **Passed for the shipped artifacts.** All declared canonical hashes checked out. The pre-commit Git state is explicit. |
+
+## 7. Remaining defects and risks
+
+### Medium, blocking sign-off
+
+**R1. Duplicate acceptance-model columns are silently disambiguated by pandas (H1).** `scisum/scripts/rescore_predictions.py:213–218, 246–267, 711–713`. I added a second `Qwen` column to a disposable real-metric integration summary. The first column had the golden values and the second held conflicting values of 0.9. The CLI returned 0 and reported `PASS, 9/9 values`. A separate probe confirmed pandas renames the second header with a `.1` suffix. Using the same CLI fixture, a duplicate summary row, a blank required cell and a NaN cell each returned 2. The pinned canonical inputs stop this altered summary from moving the pointer. **Minimal fix:** inspect the raw CSV header before pandas renames it and reject duplicate summary model headers. Add a real CLI case with two conflicting values under the same model name and assert exit 2.
+
+**R2. The canonical pointer can advance even when the CLI reports failure (M2).** `scisum/scripts/rescore_predictions.py:613–626, 790–807, 857–868`. A successful atomic replace happens before the final terminal print. I made that print raise `BrokenPipeError` on a disposable approved fixture. The CLI returned 2 while `latest.json` had changed and the new target contained both files. Existing interruption tests trigger before replace and do not cover the commit boundary. **Minimal fix:** make the replace the publication commit point. Move fallible status work ahead of it or make post-commit diagnostics best-effort so an output failure cannot reclassify a committed run. Add a post-commit status-failure regression and retain the existing pre-commit interruption assertions.
+
+The same publication area has a narrower contract mismatch at `scisum/scripts/rescore_predictions.py:820–833` and `scisum/README.md:51–55`. In a disposable approved fixture, passing `--output-dir` with the exact default path classified the run as `full` and advanced the pointer. Passing `--test-data` with its exact default path classified it as `custom` and kept the pointer. The README says no path overrides. Count all explicit path overrides in the canonical eligibility check and add a same-path CLI regression.
+
+**R3. A dependency initialization error can still return exit 1 (M4).** `scisum/scripts/rescore_predictions.py:37–46, 857–872`. In a copied entry point, a benign stand-in for pandas raised `ValueError` on import, simulating a binary initialization failure. Python exited 1 before entering `main()`. The existing `python -S` test covers only missing imports. **Minimal fix:** handle non-`ImportError` dependency initialization failures in the startup boundary and exit 2 with a diagnostic. Add a child-process regression for a non-`ImportError` startup failure.
+
+### Low, non-blocking technical debt and evidence gaps
+
+**R4. A missing stored-only column silently removes a possible comparison (M1).** `scisum/scripts/rescore_predictions.py:363–374, 424–428`. A fixture with `standard_prompt_sentences_count` in the summary and no stored sentence-count column returned 0 and emitted no record for the metric. The historical files contain the expected columns. **Minimal fix:** emit a `not_compared` row or an explicit missing-column diagnostic for summary-covered files. Cover both directions of optional-field absence.
+
+**R5. Publication and provenance limits.** The two-lock clean install and fresh public download remain unverified in this sandbox. The existing canonical manifest includes the runtime lock digest. Including the build lock digest and per-file upstream source revisions would improve attribution beyond the minimum approved manifest. Process-level atomicity is verified through the normal publication path. Power-loss durability, a real fresh clone, Linux, and Python 3.12/3.13 were not verified.
+
+## 8. Blocking issues and completion checks
+
+Resolve R1–R3 and re-run their focused regressions before Phase 0 sign-off. The benchmark scores already reproduce, so the changes can stay confined to boundary validation, publication outcome handling and startup error handling. R4 and the provenance enhancements in R5 can be tracked without changing Phase 0 metrics. Validate the documented fresh Python 3.11 installation against the intended package source, using `--no-cache-dir` to exercise the locked build tools, and run the real integration suite from that environment before treating the clean-install gate as independently verified.
+
+## 9. Recommended commit contents
+
+After fixes and owner approval, stage explicitly:
+
+- `.gitignore`, `CLAUDE.md`, the approved plans and their referenced handoff/audit documents, and the implementation, original review, remediation, final review and progress documents.
+- `scisum/README.md`, `scisum/pyproject.toml`, `scisum/configs/phase0.toml`, `scisum/requirements/{build.in,build.lock,local.lock}`, `scisum/scripts/{metric_code.py,rescore_predictions.py}`, and `scisum/tests/`.
+- `scisum/reports/phase0/BASELINE.md`, `scisum/reports/phase0/latest.json`, and exactly the run directory it references after the fixes are re-verified. Keep the pre-remediation archive and intermediate repeats locally. A broad `git add scisum` would stage all four currently visible run directories.
+
+Keep the virtual environment, caches, bytecode, staging directories, downloaded metric source and archives out of the commit.
+
+## 10. Final verdict
+
+**CHANGES REQUESTED.** The approved historical data and numerical results remain intact. The residual validation and exit/publication contract defects require targeted fixes before approval. A local commit and fresh-clone verification come after remediation and owner approval. For this review, the final review report is the only persistent repo change.

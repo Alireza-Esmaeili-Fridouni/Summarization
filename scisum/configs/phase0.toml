@@ -1,0 +1,42 @@
+# Settings for scripts/rescore_predictions.py.
+# Relative paths are resolved from this file's directory. Inputs are only ever read.
+
+[paths]
+results_dir = "../../results"
+test_data = "../../dataset/test_data.csv"
+summary = "../../results/result_summary.csv"
+output_dir = "../reports/phase0"
+
+[scoring]
+acceptance_file = "Qwen2.5-1.5B-Instruct"
+tolerance = 0.001
+prompts = ["standard_prompt", "cot_prompt", "dsp_prompt"]
+
+# Result file name (without "-evaluation.csv") -> column in result_summary.csv.
+# Files not listed here are compared with their own stored columns only.
+[summary_columns]
+"Falcon3-1B-Instruct" = "Falcon3-1B"
+"Falcon3-7B-Instruct" = "Falcon3-7B"
+"Falcon3-Mamba-7B-Instruct" = "Falcon3-Mamba-7B"
+"Llama-3.1-8B-Instruct" = "Llama-3.1-8B"
+"Llama-3.2-1B-Instruct" = "Llama-3.2-1B"
+"Mistral-7B-Instruct-v0.3" = "Mistral-7B"
+"Phi-3.5-mini-instruct" = "Phi-3.5-mini"
+"Qwen2.5-1.5B-Instruct" = "Qwen2.5-1.5B"
+"Qwen2.5-7B-Instruct" = "Qwen2.5-7B"
+
+# Metric code is downloaded from the Hugging Face Hub (spaces evaluate-metric/<name>).
+# The hashes are of the LF-normalized files; a run stops if the loaded code differs.
+[metrics.bleu]
+revision = "4bc9d73a0ebdfcb960e09da5166c86591fc219b0"
+
+[metrics.bleu.sha256]
+"bleu.py" = "41aebd59ddb0306117c049edf6a2f71b978cf0c5cce1da63f0e1551987f34315"
+"nmt_bleu.py" = "d35b20182f82f22f1c31232df1d25977328cf011178fcd381c2d82ee4116b40b"
+"tokenizer_13a.py" = "496ba6b982897605ca52ac06595a0e59496c8563e26a28b47f14a0cfba725a91"
+
+[metrics.rouge]
+revision = "1bc20e7e9df922e5dfb597c31a4ea8467a89caff"
+
+[metrics.rouge.sha256]
+"rouge.py" = "805b71b855be6dc270ce2366639a4e264c2a1fb93a2c8a50f9fb9ef5a2b9c21a"

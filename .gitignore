@@ -7,3 +7,12 @@ data_collector/*.exe
 data_collector/chromedriver-win64/
 .ipynb_checkpoints/
 .env
+# SciSum local artifacts
+/scisum/.venv/
+/scisum/.cache/
+/scisum/.pytest_cache/
+/scisum/**/__pycache__/
+/scisum/*.zip
+# left behind only if a run is killed while writing its report
+/scisum/reports/**/.staging-*/
+/scisum/reports/**/.latest-*.tmp

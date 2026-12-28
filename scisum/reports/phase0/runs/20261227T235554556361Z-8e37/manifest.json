@@ -1,0 +1,167 @@
+{
+  "run_id": "20261227T235554556361Z-8e37",
+  "created_utc": "2026-12-27T23:55:54+00:00",
+  "scope": "full",
+  "settings": {
+    "acceptance_file": "Qwen2.5-1.5B-Instruct",
+    "tolerance": 0.001,
+    "prompts": [
+      "standard_prompt",
+      "cot_prompt",
+      "dsp_prompt"
+    ],
+    "summary_columns": {
+      "Falcon3-1B-Instruct": "Falcon3-1B",
+      "Falcon3-7B-Instruct": "Falcon3-7B",
+      "Falcon3-Mamba-7B-Instruct": "Falcon3-Mamba-7B",
+      "Llama-3.1-8B-Instruct": "Llama-3.1-8B",
+      "Llama-3.2-1B-Instruct": "Llama-3.2-1B",
+      "Mistral-7B-Instruct-v0.3": "Mistral-7B",
+      "Phi-3.5-mini-instruct": "Phi-3.5-mini",
+      "Qwen2.5-1.5B-Instruct": "Qwen2.5-1.5B",
+      "Qwen2.5-7B-Instruct": "Qwen2.5-7B"
+    },
+    "sample_size": 10,
+    "files": [
+      "DeepSeek-R1-Distill-Qwen-14B",
+      "Falcon3-1B-Instruct",
+      "Falcon3-7B-Instruct",
+      "Falcon3-Mamba-7B-Instruct",
+      "gemma-3-1b-it",
+      "Llama-3.1-8B-Instruct",
+      "Llama-3.2-1B-Instruct",
+      "Llama-3.2-3B-Instruct",
+      "Mistral-7B-Instruct-v0.3",
+      "Phi-3.5-mini-instruct",
+      "Qwen2.5-0.5B-Instruct",
+      "Qwen2.5-1.5B-Instruct",
+      "Qwen2.5-7B-Instruct",
+      "Qwen3-0.6B",
+      "Qwen3-1.7B",
+      "Qwen3-4B"
+    ],
+    "results_dir": "results",
+    "test_data": "dataset/test_data.csv",
+    "summary": "results/result_summary.csv",
+    "output_dir": "scisum/reports/phase0"
+  },
+  "python": "3.11.1",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "packages": {
+    "absl-py": "2.5.1",
+    "datasets": "5.2.0",
+    "evaluate": "0.4.6",
+    "huggingface_hub": "2.8.0",
+    "nltk": "3.10.4",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "rouge-score": "0.1.2"
+  },
+  "git": {
+    "commit": "6f887105813ff743524930665a81060ac2248319",
+    "branch": "scisum",
+    "dirty": true,
+    "status": [
+      " M .gitignore",
+      "?? CLAUDE.md",
+      "?? docs/PHASE_0_CODE_REVIEW.md",
+      "?? docs/PHASE_0_FINAL_REMEDIATION_REPORT.md",
+      "?? docs/PHASE_0_FINAL_REVIEW.md",
+      "?? docs/PHASE_0_FINAL_SIGNOFF_REVIEW.md",
+      "?? docs/PHASE_0_IMPLEMENTATION_REPORT.md",
+      "?? docs/PHASE_0_REMEDIATION_REPORT.md",
+      "?? docs/PROGRESS.md",
+      "?? docs/Phase_0_plan_reproducible_baseline.md",
+      "?? docs/SCISUM_AUDIT_AND_MVP_PLAN.md",
+      "?? docs/SCISUM_MVP_PLAN_V2.md",
+      "?? docs/SciSum_Project_Handoff.md",
+      "?? scisum/README.md",
+      "?? scisum/configs/phase0.toml",
+      "?? scisum/pyproject.toml",
+      "?? scisum/reports/phase0/BASELINE.md",
+      "?? scisum/reports/phase0/latest.json",
+      "?? scisum/reports/phase0/runs/20261225T000000000000Z-pre-remediation/manifest.json",
+      "?? scisum/reports/phase0/runs/20261225T000000000000Z-pre-remediation/scores.csv",
+      "?? scisum/reports/phase0/runs/20261227T194448055932Z-7f67/manifest.json",
+      "?? scisum/reports/phase0/runs/20261227T194448055932Z-7f67/scores.csv",
+      "?? scisum/reports/phase0/runs/20261227T195001674944Z-562f/manifest.json",
+      "?? scisum/reports/phase0/runs/20261227T195001674944Z-562f/scores.csv",
+      "?? scisum/reports/phase0/runs/20261227T201145307099Z-9bf3/manifest.json",
+      "?? scisum/reports/phase0/runs/20261227T201145307099Z-9bf3/scores.csv",
+      "?? scisum/reports/phase0/runs/20261227T234628758092Z-facb/manifest.json",
+      "?? scisum/reports/phase0/runs/20261227T234628758092Z-facb/scores.csv",
+      "?? scisum/reports/phase0/runs/20261227T235119139215Z-0c8f/manifest.json",
+      "?? scisum/reports/phase0/runs/20261227T235119139215Z-0c8f/scores.csv",
+      "?? scisum/requirements/build.in",
+      "?? scisum/requirements/build.lock",
+      "?? scisum/requirements/local.lock",
+      "?? scisum/scripts/metric_code.py",
+      "?? scisum/scripts/rescore_predictions.py",
+      "?? scisum/tests/conftest.py",
+      "?? scisum/tests/integration/test_cli.py",
+      "?? scisum/tests/unit/test_metric_code.py",
+      "?? scisum/tests/unit/test_rescore.py"
+    ],
+    "error": null
+  },
+  "script": {
+    "path": "scisum/scripts/rescore_predictions.py",
+    "sha256": "c53f1f0770ddb453edef94d2e307e2dd5adbf72500afccf6f805ac39bb5724e8"
+  },
+  "metric_code_sha256": "0817982ce93363cb347dcb831a7503361c5a14018d67509a365db16b2f46d7a8",
+  "config": {
+    "path": "scisum/configs/phase0.toml",
+    "sha256": "2c90da86cffb2ba268aeccab403c2f089cad03f9efc1cf923f05a915e07934e1"
+  },
+  "lock_sha256": "0dc60935f3ca0ea3ed3dfb606a97e6eb06bddf2fec367e5c33b3527d2fc15616",
+  "hashes_use_lf_line_endings": true,
+  "inputs_sha256": {
+    "dataset/test_data.csv": "299ed5723f6f7c81ccbdb971feece8eedb0ecee9695f25ffdf93c18e08aed072",
+    "results/DeepSeek-R1-Distill-Qwen-14B-evaluation.csv": "97b80b3bbc9f986733b4edf45bfeef95c136da5ad927c9041e989d124ea62ec0",
+    "results/Falcon3-1B-Instruct-evaluation.csv": "584293c741dda0313af09286e5056fbeff264ed43960d362b12e7beb8da4b5cb",
+    "results/Falcon3-7B-Instruct-evaluation.csv": "03db2c3c5e9f328d177bc87f210ab5c9b31db66011d1008d3c16ec74aba25b97",
+    "results/Falcon3-Mamba-7B-Instruct-evaluation.csv": "7b863ee177bb8c0926ba1a8cc3470144797c04eaed6a08bf9f35cb9af7208ebd",
+    "results/gemma-3-1b-it-evaluation.csv": "25d2c6544f92183ff66001af0f00c06f7a05e5651e2085cea14ae52ba01c308a",
+    "results/Llama-3.1-8B-Instruct-evaluation.csv": "8feb562a0e9b8105eb8232f43a57afd471d57cef1e9fb7495967ed3d7a031d76",
+    "results/Llama-3.2-1B-Instruct-evaluation.csv": "99a655791a1d5b13036a506abc65e93144543b8e2dd3837a73909708112ed3a2",
+    "results/Llama-3.2-3B-Instruct-evaluation.csv": "996f764cafd103a64709e070394ee8d3b125799778fb81319ed0ed0b049a60c5",
+    "results/Mistral-7B-Instruct-v0.3-evaluation.csv": "d1fddbb02e2906a16ed2177fd31e1f21e48b08bc2c6165d7dff63e73035017e9",
+    "results/Phi-3.5-mini-instruct-evaluation.csv": "db30c2859065756f3bf1397541055eb1851916bea6bbff5ed1d3aff0d3825776",
+    "results/Qwen2.5-0.5B-Instruct-evaluation.csv": "0539f0dffec52b7fc7c7750acba232d0970b757e8aa94617596f29a8f0f1a1bf",
+    "results/Qwen2.5-1.5B-Instruct-evaluation.csv": "378993f72532b51a2d821a36ffc90e0b7a0984017453e7c1fe6f89a4c2928d06",
+    "results/Qwen2.5-7B-Instruct-evaluation.csv": "7aedb171c4a44e460ed62b3c75dabe0875063d31c7193ed6efffdbaa833324fc",
+    "results/Qwen3-0.6B-evaluation.csv": "63d372e4b2e5aca6be05427dcb5cc66c079b435f842fd65aa205c572a68a895b",
+    "results/Qwen3-1.7B-evaluation.csv": "386490603038398a1aa7c7417c4c52d931893997292ca59d03ab42ffa9df6d3d",
+    "results/Qwen3-4B-evaluation.csv": "94431c7f1e90e26a8255039f1e544a71bfa27f01baab0dd22f1e78de31dddca5",
+    "results/result_summary.csv": "eff95f8bab0685b4d0012ae492d8fe58d8ad64f78569223f54744a18e6207dde"
+  },
+  "metrics": {
+    "bleu": {
+      "revision": "4bc9d73a0ebdfcb960e09da5166c86591fc219b0",
+      "sha256": {
+        "bleu.py": "41aebd59ddb0306117c049edf6a2f71b978cf0c5cce1da63f0e1551987f34315",
+        "nmt_bleu.py": "d35b20182f82f22f1c31232df1d25977328cf011178fcd381c2d82ee4116b40b",
+        "tokenizer_13a.py": "496ba6b982897605ca52ac06595a0e59496c8563e26a28b47f14a0cfba725a91"
+      }
+    },
+    "rouge": {
+      "revision": "1bc20e7e9df922e5dfb597c31a4ea8467a89caff",
+      "sha256": {
+        "rouge.py": "805b71b855be6dc270ce2366639a4e264c2a1fb93a2c8a50f9fb9ef5a2b9c21a"
+      }
+    }
+  },
+  "public_api_check": {
+    "rows_checked": 434,
+    "rows_differing": 0
+  },
+  "acceptance": {
+    "file": "Qwen2.5-1.5B-Instruct",
+    "tolerance": 0.001,
+    "values_expected": 9,
+    "values_compared": 9,
+    "max_difference": 0.00043986647371965434,
+    "passed": true
+  },
+  "scores_sha256": "4ebfd02bc1c7f0b4b8117607e8867184743e23c3031005f51504bf7a2d65bcd9"
+}

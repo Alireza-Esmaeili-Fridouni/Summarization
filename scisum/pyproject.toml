@@ -1,0 +1,27 @@
+[project]
+name = "scisum"
+version = "0.0.0"
+description = "One-sentence summarization of scientific papers"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = []
+
+# Only what Phase 0 needs. Later phases add their own extras.
+[project.optional-dependencies]
+eval = [
+    "absl-py",
+    "evaluate",
+    "nltk",
+    "numpy",
+    "pandas",
+    "rouge-score",
+]
+dev = [
+    "pytest",
+    "uv",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+pythonpath = ["scripts"]
+markers = ["integration: runs the real pinned metric code (needs --fetch-metrics once)"]
