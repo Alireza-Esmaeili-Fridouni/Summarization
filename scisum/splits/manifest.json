@@ -1,0 +1,675 @@
+{
+  "schema_version": 1,
+  "split_version": "v1",
+  "seed": 42,
+  "rules": {
+    "record_id": "openreview:<case-sensitive forum id>",
+    "normalization": "NFKC; lower case; [^\\w\\s]+ to space; collapse whitespace",
+    "link": "equal normalized title, or abstract similarity at or above the threshold",
+    "abstract_similarity": "Jaccard over sets of consecutive five-word sequences",
+    "abstract_similarity_threshold": "1/5 (inclusive)",
+    "group": "connected components over all source rows",
+    "group_order": "sha256(utf8('42:' + smallest record ID in the group)), then that ID",
+    "validation_target": "10% of the source training rows, rounded up; whole groups only",
+    "training_reference_limit": "30 whitespace-delimited words, training only",
+    "file_order": "ascending record ID, one per line, UTF-8, LF",
+    "hashes": "SHA-256 after converting CRLF to LF"
+  },
+  "sources": {
+    "train_data.csv": {
+      "rows": 8896,
+      "sha256": "de0f34239f5b212eeaaacbdcb12b3d38231dc23dc171711238a6adf069e57657"
+    },
+    "test_data.csv": {
+      "rows": 2224,
+      "sha256": "299ed5723f6f7c81ccbdb971feece8eedb0ecee9695f25ffdf93c18e08aed072"
+    }
+  },
+  "counts": {
+    "train": 6891,
+    "validation": 890,
+    "validation_target": 890,
+    "validation_shortfall": 0,
+    "validation_reference_max_30_words": 784,
+    "test": 2224,
+    "test_reference_max_30_words": 1957,
+    "excluded_overlaps_historical_test": 13,
+    "excluded_reference_over_30_words": 1102
+  },
+  "groups_by_size": {
+    "1": 11032,
+    "2": 44
+  },
+  "links": [
+    {
+      "ids": [
+        "openreview:0Su7gvitc1H",
+        "openreview:aJORhCrlYqu"
+      ],
+      "sources": [
+        "train",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 187,
+      "total_sequences": 197,
+      "abstract_jaccard": 0.94924
+    },
+    {
+      "ids": [
+        "openreview:0nI0G46i6kT",
+        "openreview:X7nz6ljg9Y"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 106,
+      "total_sequences": 295,
+      "abstract_jaccard": 0.35932
+    },
+    {
+      "ids": [
+        "openreview:0y0yOpI4wx",
+        "openreview:Y2ShteTrnX2"
+      ],
+      "sources": [
+        "test",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 172,
+      "total_sequences": 265,
+      "abstract_jaccard": 0.64906
+    },
+    {
+      "ids": [
+        "openreview:1Zxv7TdLquI",
+        "openreview:UROBiQEOLP"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 59,
+      "total_sequences": 246,
+      "abstract_jaccard": 0.23984
+    },
+    {
+      "ids": [
+        "openreview:3FK30d5BZdu",
+        "openreview:mMiKHj7Pobj"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 105,
+      "total_sequences": 360,
+      "abstract_jaccard": 0.29167
+    },
+    {
+      "ids": [
+        "openreview:3cCWBFRuZBI",
+        "openreview:Sye9lyHKwB"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 140,
+      "total_sequences": 244,
+      "abstract_jaccard": 0.57377
+    },
+    {
+      "ids": [
+        "openreview:5b9uVL3l1T4",
+        "openreview:m0x0rv6Iwm"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 83,
+      "total_sequences": 273,
+      "abstract_jaccard": 0.30403
+    },
+    {
+      "ids": [
+        "openreview:5xKixQzhDE",
+        "openreview:ohQPU2G3r3C"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 95,
+      "total_sequences": 275,
+      "abstract_jaccard": 0.34545
+    },
+    {
+      "ids": [
+        "openreview:78SlGFxtlM",
+        "openreview:tk1eA4lvVRC"
+      ],
+      "sources": [
+        "train",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 77,
+      "total_sequences": 339,
+      "abstract_jaccard": 0.22714
+    },
+    {
+      "ids": [
+        "openreview:8KhxoxKP3iL",
+        "openreview:BylDrRNKvH"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 42,
+      "total_sequences": 188,
+      "abstract_jaccard": 0.2234
+    },
+    {
+      "ids": [
+        "openreview:AqX3oSbzyQ1",
+        "openreview:aBUidW4Nkd"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 61,
+      "total_sequences": 204,
+      "abstract_jaccard": 0.29902
+    },
+    {
+      "ids": [
+        "openreview:B1e7hs05Km",
+        "openreview:Bk6qQGWRb"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": true,
+      "shared_sequences": 20,
+      "total_sequences": 364,
+      "abstract_jaccard": 0.05495
+    },
+    {
+      "ids": [
+        "openreview:B1lqDertwr",
+        "openreview:yr1mzrH3IC"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 101,
+      "total_sequences": 257,
+      "abstract_jaccard": 0.393
+    },
+    {
+      "ids": [
+        "openreview:BcmrpOpUGN2",
+        "openreview:gvKZyTlUgQ"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 67,
+      "total_sequences": 282,
+      "abstract_jaccard": 0.23759
+    },
+    {
+      "ids": [
+        "openreview:BklCusRct7",
+        "openreview:SyBBgXWAZ"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": true,
+      "shared_sequences": 95,
+      "total_sequences": 244,
+      "abstract_jaccard": 0.38934
+    },
+    {
+      "ids": [
+        "openreview:BylldnNFwS",
+        "openreview:CNA6ZrpNDar"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 73,
+      "total_sequences": 299,
+      "abstract_jaccard": 0.24415
+    },
+    {
+      "ids": [
+        "openreview:DiG14qg4ok",
+        "openreview:jU_Q6UWBa2"
+      ],
+      "sources": [
+        "train",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 48,
+      "total_sequences": 223,
+      "abstract_jaccard": 0.21525
+    },
+    {
+      "ids": [
+        "openreview:FILleBqk31S",
+        "openreview:p14iRzavpt"
+      ],
+      "sources": [
+        "test",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 103,
+      "total_sequences": 294,
+      "abstract_jaccard": 0.35034
+    },
+    {
+      "ids": [
+        "openreview:H1gdF34FvS",
+        "openreview:ToWi1RjuEr8"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": true,
+      "shared_sequences": 181,
+      "total_sequences": 210,
+      "abstract_jaccard": 0.8619
+    },
+    {
+      "ids": [
+        "openreview:H1lDSCEYPH",
+        "openreview:rygZJ2RcF7"
+      ],
+      "sources": [
+        "train",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 142,
+      "total_sequences": 350,
+      "abstract_jaccard": 0.40571
+    },
+    {
+      "ids": [
+        "openreview:I1dg7let3Q",
+        "openreview:zOHQGKO3WGY"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 150,
+      "total_sequences": 235,
+      "abstract_jaccard": 0.6383
+    },
+    {
+      "ids": [
+        "openreview:JzwLTPuG0fo",
+        "openreview:hmpjFiUly1"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": true,
+      "shared_sequences": 39,
+      "total_sequences": 441,
+      "abstract_jaccard": 0.08844
+    },
+    {
+      "ids": [
+        "openreview:KGJ2qTzPlJ",
+        "openreview:mWJ0QKcPgzX"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 51,
+      "total_sequences": 239,
+      "abstract_jaccard": 0.21339
+    },
+    {
+      "ids": [
+        "openreview:KJHH22zIFxi",
+        "openreview:r1lczkHKPr"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 75,
+      "total_sequences": 305,
+      "abstract_jaccard": 0.2459
+    },
+    {
+      "ids": [
+        "openreview:MVe2dnWPCu",
+        "openreview:SZYXyhE2c6f"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": true,
+      "shared_sequences": 8,
+      "total_sequences": 328,
+      "abstract_jaccard": 0.02439
+    },
+    {
+      "ids": [
+        "openreview:O_lFCPaF48t",
+        "openreview:ue4CArRAsct"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 108,
+      "total_sequences": 144,
+      "abstract_jaccard": 0.75
+    },
+    {
+      "ids": [
+        "openreview:OmGZ7ymnSno",
+        "openreview:PwoplYNsBI"
+      ],
+      "sources": [
+        "test",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 158,
+      "total_sequences": 233,
+      "abstract_jaccard": 0.67811
+    },
+    {
+      "ids": [
+        "openreview:Qp33jnRKda",
+        "openreview:xBeGd7sAND"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 120,
+      "total_sequences": 345,
+      "abstract_jaccard": 0.34783
+    },
+    {
+      "ids": [
+        "openreview:S1gKA6NtPS",
+        "openreview:m5Qsh0kBQG"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 112,
+      "total_sequences": 221,
+      "abstract_jaccard": 0.50679
+    },
+    {
+      "ids": [
+        "openreview:TYEY9qBqgfF",
+        "openreview:pogJXugbN8"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 131,
+      "total_sequences": 179,
+      "abstract_jaccard": 0.73184
+    },
+    {
+      "ids": [
+        "openreview:Y2eS8eWCsyG",
+        "openreview:_O9YLet0wvN"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 144,
+      "total_sequences": 237,
+      "abstract_jaccard": 0.60759
+    },
+    {
+      "ids": [
+        "openreview:YH3tFtwuzb",
+        "openreview:zoTUH3Fjup"
+      ],
+      "sources": [
+        "test",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 164,
+      "total_sequences": 188,
+      "abstract_jaccard": 0.87234
+    },
+    {
+      "ids": [
+        "openreview:ZAfeFYKUek5",
+        "openreview:sZttLyMsfzb"
+      ],
+      "sources": [
+        "test",
+        "train"
+      ],
+      "same_title": true,
+      "shared_sequences": 120,
+      "total_sequences": 264,
+      "abstract_jaccard": 0.45455
+    },
+    {
+      "ids": [
+        "openreview:ZTssMmhC2X",
+        "openreview:rnFOPhTMB0Y"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": true,
+      "shared_sequences": 53,
+      "total_sequences": 294,
+      "abstract_jaccard": 0.18027
+    },
+    {
+      "ids": [
+        "openreview:_Xaf6zMDsHL",
+        "openreview:ep81NLpHeos"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 97,
+      "total_sequences": 249,
+      "abstract_jaccard": 0.38956
+    },
+    {
+      "ids": [
+        "openreview:bGZtz5-Cmkz",
+        "openreview:e0TRvNWsVIH"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 83,
+      "total_sequences": 342,
+      "abstract_jaccard": 0.24269
+    },
+    {
+      "ids": [
+        "openreview:dlQIh4mUtQ8",
+        "openreview:gULyf2IVll0"
+      ],
+      "sources": [
+        "train",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 82,
+      "total_sequences": 261,
+      "abstract_jaccard": 0.31418
+    },
+    {
+      "ids": [
+        "openreview:dmCL033_YwO",
+        "openreview:qOcf6HgSmRH"
+      ],
+      "sources": [
+        "train",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 92,
+      "total_sequences": 272,
+      "abstract_jaccard": 0.33824
+    },
+    {
+      "ids": [
+        "openreview:flg9EB6ikY",
+        "openreview:oWbTcqr8g7"
+      ],
+      "sources": [
+        "train",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 69,
+      "total_sequences": 274,
+      "abstract_jaccard": 0.25182
+    },
+    {
+      "ids": [
+        "openreview:hR6U3ZcVac",
+        "openreview:kwF1ZfHf0W"
+      ],
+      "sources": [
+        "test",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 64,
+      "total_sequences": 213,
+      "abstract_jaccard": 0.30047
+    },
+    {
+      "ids": [
+        "openreview:j97zf-nLhC",
+        "openreview:nYOlSqq9nv2"
+      ],
+      "sources": [
+        "train",
+        "test"
+      ],
+      "same_title": false,
+      "shared_sequences": 64,
+      "total_sequences": 223,
+      "abstract_jaccard": 0.287
+    },
+    {
+      "ids": [
+        "openreview:jd5GokdySz",
+        "openreview:xZxK8OG2igG"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 181,
+      "total_sequences": 251,
+      "abstract_jaccard": 0.72112
+    },
+    {
+      "ids": [
+        "openreview:jyHAGzMu-1Q",
+        "openreview:vZZ4hhniJU"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": false,
+      "shared_sequences": 83,
+      "total_sequences": 191,
+      "abstract_jaccard": 0.43455
+    },
+    {
+      "ids": [
+        "openreview:qhAx0fU9YE",
+        "openreview:r7bFgAGRkpL"
+      ],
+      "sources": [
+        "train",
+        "train"
+      ],
+      "same_title": true,
+      "shared_sequences": 117,
+      "total_sequences": 127,
+      "abstract_jaccard": 0.92126
+    }
+  ],
+  "files": {
+    "train.txt": {
+      "sha256": "ed86401eb7b292292ba24a5209e2df868c96129cd10c039cb07af913e45dc5c4"
+    },
+    "validation.txt": {
+      "sha256": "fa55a394ddba49c9b2d3c299ba21481d8713300bcc0d323f8c57fd956cd43368"
+    },
+    "test.txt": {
+      "sha256": "10090278a208bab1358cceedda7c0bf64e88546fb6788c37ab48df1ce12b29ae"
+    },
+    "excluded.csv": {
+      "sha256": "611e593a3d71f835def467cd3fb0a7cdfcd368ac6c867ef93abca8500b48c31e"
+    }
+  }
+}

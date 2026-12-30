@@ -20,7 +20,17 @@ eval = [
     "pandas",
     "rouge-score",
 ]
-# pandas is for the Phase 0 unit tests.
+# ROUGE and BLEU. numpy gives the historical rounding.
+metrics = [
+    "numpy",
+    "rouge-score==0.1.2",
+]
+# Not for local or CI installs: it needs torch. Colab keeps its own torch and transformers.
+bertscore = [
+    "bert-score==0.3.13",
+    "huggingface-hub",
+]
+# pandas is for the Phase 0 unit tests. dev.lock also contains the metrics extra.
 dev = [
     "pandas",
     "pytest",
@@ -35,7 +45,7 @@ where = ["src"]
 testpaths = ["tests/unit"]
 # src is left out on purpose: the tests must import the installed package.
 pythonpath = ["scripts"]
-markers = ["integration: runs the real pinned metric code (needs --fetch-metrics once)"]
+markers = ["integration: real metric code on the stored research results"]
 
 [tool.ruff]
 line-length = 100
@@ -43,8 +53,9 @@ target-version = "py311"
 src = ["src"]
 # Phase 0 files are frozen: changing the scorer would need a new canonical run.
 extend-exclude = [
-    "scripts",
-    "tests/integration",
+    "scripts/metric_code.py",
+    "scripts/rescore_predictions.py",
+    "tests/integration/test_cli.py",
     "tests/unit/test_metric_code.py",
     "tests/unit/test_rescore.py",
 ]

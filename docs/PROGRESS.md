@@ -1,6 +1,6 @@
 # SciSum progress
 
-Last updated: 2026-12-28. Plan: [`SCISUM_MVP_PLAN_V2.md`](SCISUM_MVP_PLAN_V2.md).
+Last updated: 2026-12-30. Plan: [`SCISUM_MVP_PLAN_V2.md`](SCISUM_MVP_PLAN_V2.md).
 
 ## Current state
 
@@ -11,8 +11,51 @@ Last updated: 2026-12-28. Plan: [`SCISUM_MVP_PLAN_V2.md`](SCISUM_MVP_PLAN_V2.md)
 2026-12-28**, after the independent GO verdict and a passing GitHub Actions run on both Python
 versions.
 
-**Phase 2 (Data Splits and Evaluation Harness) is the next planned phase.** It has not started. Its
-plan and its implementation each need separate approval.
+**Phase 2 (Data Splits and Evaluation Harness): implemented and independently reviewed, not closed.** The final
+independent verdict is **GO, ready for an owner-approved local commit** (2026-12-30), after two CONDITIONAL GO
+reviews whose findings are corrected. On 2026-12-30 the owner accepted the reviewed implementation and authorized
+the local commit only, on the branch `scisum-phase-2-data-evaluation`. Still open, each with its own approval: the
+push, GitHub Actions, the real-model BERTScore verification on Colab, the merge into `scisum`, and formal closure.
+
+## Phase 2 record
+
+Plan: [`PHASE_2_PLAN.md`](PHASE_2_PLAN.md), with its [review](PHASE_2_PLAN_REVIEW.md) (CONDITIONAL GO).
+Evidence and limits: [`PHASE_2_IMPLEMENTATION_REPORT.md`](PHASE_2_IMPLEMENTATION_REPORT.md).
+Independent review: [`PHASE_2_CODE_REVIEW.md`](PHASE_2_CODE_REVIEW.md) (CONDITIONAL GO, 2026-12-30).
+Corrections: [`PHASE_2_REMEDIATION_REPORT.md`](PHASE_2_REMEDIATION_REPORT.md); section 11 has the two final safeguards.
+Review of the corrections: [`PHASE_2_REMEDIATION_REVIEW.md`](PHASE_2_REMEDIATION_REVIEW.md) (CONDITIONAL GO, 2026-12-30).
+Review of the two safeguards: [`PHASE_2_FINAL_SAFEGUARDS_REVIEW.md`](PHASE_2_FINAL_SAFEGUARDS_REVIEW.md) (**GO**, 2026-12-30).
+
+| Review finding | State on 2026-12-30 |
+| --- | --- |
+| 1. Row errors could cancel in the Qwen3-4B check | Resolved, independently verified |
+| 2. Repeated IDs, non-finite scores and bad batch sizes were accepted | Resolved, independently verified |
+| 3. Invalid generator output could be stored | Resolved, independently verified |
+| 4. The notebook continued after failures | Resolved, independently verified with simulated commands; not run on Colab |
+| Safeguard A: a Qwen2.5-1.5B mean exactly 0.001 from its target could fail | Resolved, independently verified |
+| Safeguard B: the commit check accepted untracked files | Resolved, independently verified |
+
+| Acceptance criterion | State on 2026-12-30 |
+| --- | --- |
+| Splits regenerate byte for byte on 3.11 and 3.13 | Passed locally (Windows) |
+| No related papers across training, validation and test, under the lexical rule | Passed locally |
+| 890 validation, 6,891 training, 2,224 test rows, as the review derived | Passed locally |
+| ROUGE and BLEU match all stored rows of one result file | Passed locally: 6,672 evaluations |
+| Metric failures raise; interrupted runs resume | Passed locally, with fakes for BERTScore |
+| Unit tests and lint on 3.11 and 3.13 | Passed locally: 397 tests on each. After the two safeguards, the 7 affected test files: 191 on each |
+| External test set design | Written: [`EXTERNAL_TEST_SET.md`](EXTERNAL_TEST_SET.md) |
+| GitHub Actions on the phase branch | **Pending** an approved push |
+| Nine BERTScore means within 0.001, on Colab | **Pending** an approved run |
+| 1,784 Qwen3-4B rows: each P, R and F1 within 0.001 of its stored value, on Colab | **Pending** the same run |
+
+**Separate from these criteria:** the required study of further metrics,
+[`EVALUATION_METRICS_EXTENSION_STUDY.md`](EVALUATION_METRICS_EXTENSION_STUDY.md), is written. It adopts nothing
+and ran no model.
+
+**Known error in the stored research results:** 1,846 non-empty predictions (1,169 papers, five models) have a stored
+BERTScore of 0 because the scorer failed on more than 512 tokens. The stored BERTScore means of Qwen2.5-0.5B,
+Qwen3-0.6B, Qwen3-1.7B, Qwen3-4B and DeepSeek-R1-14B are therefore not valid scores. The files stay as they are, and
+`result_summary.csv` does not contain these models.
 
 ## Phase 1 record
 
@@ -87,6 +130,9 @@ The accepted, non-blocking debt is P1-1 and P1-2 below.
 | R4 | A result CSV without an expected stored-only column (such as sentence counts) gives one comparison fewer, with no error | The historical files have all these columns, so the baseline is unaffected | Before scoring new or external result files |
 | R5 | The manifest lacks the build-lock digest and the upstream revision of the BLEU dependency (the loader does pin it). Power-loss durability is untested | Provenance detail only | At final hardening |
 | P1-1 | The sentence rule misses a second sentence that starts in lower case or with an accented capital, or follows an exempt abbreviation or initial, and labels such as `Summary:` are not flagged | Some faulty summaries could pass validation | Phase 3, on real model output |
+| P2-1 | The store's writer lock is tested on Windows only and not on Google Drive; flushed batches are not forced to disk | Two writers on a Drive folder might not be detected; a power loss can cost the last batches | Phase 3, before the first Colab run that writes to Drive |
+| P2-2 | Related papers are found by shared wording only | A rewritten or translated resubmission can cross splits | If a suspicious pair appears, or with a new split version |
+| P2-3 | Importer errors do not name wrong IDs; run settings `true` and `1` compare equal; `.[dev]` alone lacks `rouge-score`; the metrics study overstates that Longformer never compares a whole text | Diagnostics and wording only | When the file concerned is next changed |
 | P1-2 | CI actions are pinned to major versions, not commit hashes | Supply-chain hardening only | At final hardening |
 
 Fixing R3 or R4 changes the scorer, so the canonical run must then be regenerated through the CLI.
@@ -155,8 +201,7 @@ The author's earlier runs gave the same results; see
 - **Licensing is unresolved.** The repository is public and has no LICENSE, and the licences of the
   dataset and of the models behind the stored results are unchecked. Check them before publishing
   any model or further data.
-- Until the workflow's triggers change, pushing a phase branch does not start CI: it runs only on
-  pushes to `main` and `scisum`, pull requests and manual starts.
+- CI is set to run on pushes to `scisum-phase-*` branches, but that change is not pushed yet.
 - The committed canonical manifest describes a run from an uncommitted working tree on top of
   `6f88710`. The clean-tree run of `d38d700` exists only in the fresh clone.
 - Report checksums use LF line endings. Git's `core.autocrlf` can check the files out as CRLF on
@@ -185,14 +230,30 @@ The author's earlier runs gave the same results; see
 | 2026-12-28 | Owner approves the push of `scisum`; `main` stays independent |
 | 2026-12-28 | From Phase 2 on, each phase has its own branch, created from the latest approved `scisum` |
 | 2026-12-28 | Owner formally approves and closes Phase 1 |
+| 2026-12-28 | Owner approves the Phase 2 plan with the review's clarifications, and its local implementation |
+| 2026-12-28 | Split counts are what the reviewed rule produces; they are never tuned to an expected number |
+| 2026-12-28 | Stored BERTScore zeros of over-long outputs are failures, not targets; new clipped scores are prefix-based |
+| 2026-12-28 | Owner adds a study of longer-context BERTScore and embedding similarity; SciBERT stays the baseline |
+| 2026-12-29 | The `metrics` extra has no pandas: the standard library reads the CSV files identically |
+| 2026-12-30 | Owner accepts the CONDITIONAL GO review and authorizes local corrections of its four findings |
+| 2026-12-30 | Qwen3-4B parity is decided per value: 0.001 after Python rounding to three decimals, for P, R and F1 of each in-limit row |
+| 2026-12-30 | Owner accepts the CONDITIONAL GO of the remediation review and authorizes only its two remaining safeguards |
+| 2026-12-30 | The nine means are compared exactly: a difference of 0.001 passes, anything greater fails; the tolerance is unchanged |
+| 2026-12-30 | The metric adoption thresholds in the study are provisional and need owner approval |
+| 2026-12-30 | Owner accepts the final independent GO verdict, approves the reviewed Phase 2 implementation and authorizes a local commit only |
 
 The full list of approved decisions is in the V2 plan.
 
 ## Next tasks
 
-1. Plan Phase 2 (Data Splits and Evaluation Harness), after the owner's go-ahead.
-2. After the plan is approved: create the Phase 2 branch from the latest approved `scisum`, and add
-   phase branches to the CI triggers.
+Each step needs the owner's approval.
+
+1. Push the phase branch.
+2. Check GitHub Actions on both Python versions.
+3. Run `scisum/notebooks/phase2_bertscore.ipynb` on Colab with the pushed commit, and add its report to
+   `scisum/reports/phase2/`.
+4. Merge into `scisum`.
+5. Formal closure of Phase 2. Then plan Phase 3.
 
 ## Before pushing
 

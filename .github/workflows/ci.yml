@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, scisum]
+    branches: [main, scisum, "scisum-phase-*"]
   pull_request:
   workflow_dispatch:
 
@@ -36,15 +36,16 @@ jobs:
           cache-dependency-path: |
             scisum/requirements/build.lock
             scisum/requirements/dev.lock
+      # rouge-score is built from source, with the pinned tools of build.lock.
       - name: Install locked dependencies
         run: |
           python -m pip install --require-hashes -r requirements/build.lock
-          python -m pip install --require-hashes -r requirements/dev.lock
+          python -m pip install --require-hashes --no-build-isolation -r requirements/dev.lock
       # Not editable, so the tests run against what a user would install.
       - name: Install the package
         run: python -m pip install --no-deps --no-build-isolation .
       - run: python -m pip check
       - run: ruff check .
       - run: ruff format --check .
-      # The Phase 0 integration tests are left out: they download metric code.
+      # Integration tests are local: Phase 0's download metric code, Phase 2's are slower.
       - run: python -m pytest tests/unit
