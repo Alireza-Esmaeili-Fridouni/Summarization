@@ -1,0 +1,64 @@
+{
+  "created_utc": "2026-12-30T20:12:35+00:00",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "packages": {
+      "scisum": "0.1.0.dev0",
+      "bert-score": "0.3.13",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.24.1",
+      "tokenizers": "0.23.3",
+      "huggingface_hub": "1.33.0",
+      "numpy": "2.4.6"
+    },
+    "device": "cuda:0",
+    "gpu": "Tesla T4",
+    "dtype": "torch.float32",
+    "attention": "sdpa",
+    "tokenizer_class": "BertTokenizer",
+    "tokenizer_is_fast": true,
+    "tokenizer_max_length": 512,
+    "model": "allenai/scibert_scivocab_uncased",
+    "model_revision": "24f92d32b1bfb0bcaf9ab193ff3ad01e87732fc1",
+    "num_layers": 8,
+    "git_commit": "92757e6c71e4d71a2216dff140e426829160497f",
+    "git_modified_files": ""
+  },
+  "expected_commit": "92757e6c71e4d71a2216dff140e426829160497f",
+  "batch_size": 64,
+  "input_sha256": {
+    "test_data.csv": "299ed5723f6f7c81ccbdb971feece8eedb0ecee9695f25ffdf93c18e08aed072",
+    "result_summary.csv": "eff95f8bab0685b4d0012ae492d8fe58d8ad64f78569223f54744a18e6207dde",
+    "Qwen2.5-1.5B-Instruct-evaluation.csv": "378993f72532b51a2d821a36ffc90e0b7a0984017453e7c1fe6f89a4c2928d06",
+    "Qwen3-4B-evaluation.csv": "94431c7f1e90e26a8255039f1e544a71bfa27f01baab0dd22f1e78de31dddca5"
+  },
+  "smoke": {
+    "checks": {
+      "layers": true,
+      "identical_text_scores_1": true,
+      "related_beats_unrelated": true,
+      "token_counts": true,
+      "clipping": true,
+      "clipped_text_equals_its_prefix": true,
+      "empty_is_zero": true,
+      "repeatable": true,
+      "batching_does_not_matter": true
+    },
+    "f1": {
+      "identical": 0.9999999403953552,
+      "related": 0.7942826151847839,
+      "unrelated": 0.6129263639450073,
+      "content_509": 0.18312717974185944,
+      "content_510": 0.19435955584049225,
+      "content_511": 0.19435955584049225,
+      "content_600": 0.19435955584049225,
+      "empty": 0.0,
+      "whitespace": 0.0
+    },
+    "passed": true
+  },
+  "passed": true,
+  "complete": false,
+  "seconds": 28.1
+}
